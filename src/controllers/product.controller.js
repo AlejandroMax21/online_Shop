@@ -1,6 +1,5 @@
 const Product = require("../models/product.model");
-// const admin = require("../config");
-// db = admin.firestore();
+const { db } = require("../config");
 const collection = db.collection("products");
 
 
@@ -28,16 +27,17 @@ async function findById(req, res) {
 }
 
 async function addProduct(req, res) {
-  try {
-    if (!req.body.title)
-      return res.status(400).json({ message: "El título es obligatorio" });
+    try {
+      // Accept either 'title' or 'name' from the client. Normalize to 'name' for the model.
+      if (!req.body.name && !req.body.title) {
+        return res.status(400).json({ message: "El nombre/título del producto es obligatorio" });
+      }
 
-    req.body.completed = false;
+      const payload = { ...req.body, name: req.body.name || req.body.title };
 
-    const newProduct = await Product.addProduct(req.body);
+      const newProduct = await Product.addProduct(payload);
 
-    // const newProduct = Product.addProduct(req.body);
-    res.status(201).json(newProduct);
+      res.status(201).json(newProduct);
   } catch (error) {
     res.status(500).json({ message: "Error al agregar el producto", error: error.message });
   }
@@ -55,8 +55,6 @@ async function updateProduct(req, res) {
   } catch (error) {
     res.status(500).json({ message: "Error al actualizar el producto", error: error.message });
   }
-  // const updated = Product.updateProduct(req.params.id, req.body);
-  // return updated ? res.status(200).json(updated) : res.status(404).json({ message: "Producto no encontrada" });
 }
 
 async function deleteProduct(req, res) {

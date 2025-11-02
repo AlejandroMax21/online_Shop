@@ -1,6 +1,6 @@
 const { randomUUID } = require("node:crypto");
-const admin = require("../config");
-const db = admin.firestore();
+const { db } = require("../config");
+const { MEASURE_UNITS, TAXES, PRODUCT_CODES, DEFAULT_PRODUCT_CODE } = require('../utils/productConstants');
 const collection = db.collection("products");
 
 async function findAll() {
@@ -21,6 +21,12 @@ async function addProduct(data) {
     category: data.category || "General",
     url_img: data.url_img || "",
     id_invoice: data.id_invoice || "none",
+    // Campos para facturación
+    sat_product_code: data.sat_product_code || DEFAULT_PRODUCT_CODE,
+    unit_code: data.unit_code || MEASURE_UNITS.PIECE,
+    tax_included: data.tax_included !== undefined ? data.tax_included : true,
+    taxes: data.taxes || [TAXES.IVA_16],
+    description: data.description || data.name, // Descripción para facturas
   };
   
   const docRef = await collection.add(newProduct);
@@ -37,6 +43,12 @@ async function updateProduct(id, data) {
   if (data.category !== undefined) updateData.category = data.category;
   if (data.url_img !== undefined) updateData.url_img = data.url_img;
   if (data.id_invoice !== undefined) updateData.id_invoice = data.id_invoice;
+  // Campos para facturación
+  if (data.sat_product_code !== undefined) updateData.sat_product_code = data.sat_product_code;
+  if (data.unit_code !== undefined) updateData.unit_code = data.unit_code;
+  if (data.tax_included !== undefined) updateData.tax_included = data.tax_included;
+  if (data.taxes !== undefined) updateData.taxes = data.taxes;
+  if (data.description !== undefined) updateData.description = data.description;
 
   if (Object.keys(updateData).length === 0) {
       const doc = await findById(id);

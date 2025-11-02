@@ -1,11 +1,12 @@
 const express = require("express");
-// require('dotenv').config();
+require('dotenv').config();
 
-const admin = require("./config");
+const { db } = require("./config");
 
 const userRoutes = require("./routes/users.routes");
 const productRoutes = require("./routes/product.routes");
 const authRoutes = require("./routes/auth.routes");
+const invoiceRoutes = require("./routes/invoice.routes");
 
 const app = express();
 
@@ -15,14 +16,25 @@ app.get("/", (req, res) => {
   res.status(200).json({ status: "ok" });
 });
 
+app.get('/api/factura/test', async (req, res) => {
+  try {
+    const result = await facturapi.listInvoices({ limit: 1 });
+    res.json({ status: 'ok', result });
+  } catch (error) {
+    res.status(500).json({ status: 'error', error: error.message });
+  }
+});
+
+
 app.use("/api/users", userRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/product", productRoutes);
+app.use("/api/invoice", invoiceRoutes);
 
 const PORT = process.env.PORT || 3000;
 
 // Verificar la conexión con Firebase
-admin.firestore().collection('test').get()
+db.collection('test').get()
   .then(() => {
     console.log('Conexión con Firebase exitosa');
   })

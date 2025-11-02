@@ -1,6 +1,5 @@
 const { randomUUID } = require("node:crypto");
-const admin = require("../config");
-const db = admin.firestore();
+const { db } = require("../config");
 const collection = db.collection("users");
 
 
@@ -24,18 +23,29 @@ async function findByEmail(email) {
 }
 
 async function addUser(data) {
-  // Verificar si el email ya existe antes de crear
   const existingUser = await findByEmail(data.email);
   if (existingUser) {
     return null;
   }
 
   const newUser = {
-    email: data.email,
-    password: data.password, 
-    name: data.name || "Nuevo Usuario", 
+    legal_name: data.legal_name || "Nuevo Usuario", 
+    email: data.email || "temp.email@example.com",
+    password: data.password || "12345",
+    tax_id: data.tax_id || "XAXX010101000",
+    tax_system: data.tax_system || "601",
+    customer_id: data.customer_id || "none",
     rol: data.rol || "user",
-    address: data.address || "",
+    address: {
+      street: data.address?.street || "",
+      exterior: data.address?.exterior || "",
+      interior: data.address?.interior || "",
+      neighborhood: data.address?.neighborhood || "",
+      city: data.address?.city || "",
+      state: data.address?.state || "",
+      country: data.address?.country || "",
+      zip: data.address?.zip || ""
+    },
   };
 
   const docRef = await collection.add(newUser);
@@ -45,9 +55,12 @@ async function addUser(data) {
 
 async function updateUser(id, data) {
   const updateData = {};
-  if (data.name !== undefined) updateData.name = data.name;
-  if (data.password !== undefined) updateData.password = data.password;
+  if (data.legal_name !== undefined) updateData.legal_name = data.legal_name;
   if (data.email !== undefined) updateData.email = data.email;
+  if (data.password !== undefined) updateData.password = data.password;
+  if (data.tax_id !== undefined) updateData.tax_id = data.tax_id;
+  if (data.tax_system !== undefined) updateData.tax_system = data.tax_system;
+  if (data.customer_id !== undefined) updateData.customer_id = data.customer_id;
   if (data.rol !== undefined) updateData.rol = data.rol;
   if (data.addres !== undefined) updateData.addres = data.addres;
 

@@ -1,4 +1,3 @@
-const { randomUUID } = require("node:crypto");
 const { db } = require("../config");
 const { MEASURE_UNITS, TAXES, PRODUCT_CODES, DEFAULT_PRODUCT_CODE } = require('../utils/productConstants');
 const collection = db.collection("products");
